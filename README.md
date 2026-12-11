@@ -172,38 +172,58 @@ server
         return 302 /dashboard/;
     }
 
-     # ── WebSocket (Soketi) ───────────────────────────────────────
-    # all paths that begin with /app/ are handled by Soketi
-    location ^~ / {
-        proxy_pass http://127.0.0.1:3090;          # Soketi internal HTTP + WS port
+    # ── WebSocket (Soketi): /app/<key> ─────────────────────────
+    # PENTING: harus eksplisit per-path. Jika hanya `location /`
+    # ke Express (9000) atau ada SPA fallback (try_files .../index.html),
+    # handshake WebSocket membalas 200 HTML dashboard, bukan 101,
+    # dan browser menampilkan status "blocked"/failed.
+    # ── WebSocket (Soketi): /app/<key> ──
+    location ^~ /app/ {
+        proxy_pass http://127.0.0.1:3090;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header REMOTE-HOST $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 30s;
+        proxy_read_timeout 86400s;
+        proxy_send_timeout 86400s;
+        proxy_buffering off;
+    }
+
+    # ── REST API Soketi untuk trigger PHP: /apps/<appId>/... ──
+    location ^~ /apps/ {
+        proxy_pass http://127.0.0.1:3090;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header REMOTE-HOST $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 30s;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+    }
+
+    # ── Dashboard + API admin (Express) ──
+    location / {
+        proxy_pass http://127.0.0.1:9000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header REMOTE-HOST $remote_addr;
+        proxy_no_cache 1;
+        proxy_cache_bypass 1;
+        add_header X-Cache $upstream_cache_status;
+        proxy_connect_timeout 30s;
         proxy_read_timeout 86400s;
         proxy_send_timeout 30s;
-    }
-
-    # ── API (Express) ───────────────────────────────────────────
-    location ^~ /api/ {
-        proxy_pass http://127.0.0.1:9000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    # ── Dashboard (static files served by Express) ─────────────
-    # everything else (/, /dashboard/*, assets, etc.) goes to Express
-    location ^~ /dashboard/ {
-        proxy_pass http://127.0.0.1:9000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
     }
     # End of HTTP reverse proxy related settings <<<
     
