@@ -122,56 +122,11 @@ Dokumentasi lengkap tersedia di dashboard setelah login → **Dokumentasi API**.
 ```
 server
 {
-    listen 80;
-    listen [::]:80;
-    listen 443 ssl;
-    listen [::]:443 ssl;
-    server_name push.baznastangerangkab.or.id;
-    index index.html index.htm default.htm default.html;
-    # root /home/www/pusher-server;
-    
-    #SSL-START SSL related configuration
-    #error_page 404/404.html;
-    ssl_certificate    /www/server/panel/vhost/cert/pusherserver/fullchain.pem;
-    ssl_certificate_key    /www/server/panel/vhost/cert/pusherserver/privkey.pem;
-    ssl_protocols TLSv1.1 TLSv1.2 TLSv1.3;
-    ssl_ciphers EECDH+CHACHA20:EECDH+CHACHA20-draft:EECDH+AES128:RSA+AES128:EECDH+AES256:RSA+AES256:EECDH+3DES:RSA+3DES:!MD5;
-    ssl_prefer_server_ciphers on;
-    ssl_session_cache shared:SSL:10m;
-    ssl_session_timeout 10m;
-    add_header Strict-Transport-Security "max-age=31536000";
-    error_page 497  https://$host$request_uri;
-    #SSL-END
-    
-    #ERROR-PAGE-START  Error page related configuration
-    #error_page 404 /404.html;
-    #error_page 502 /502.html;
-    #ERROR-PAGE-END
-    
-    
-    #REWRITE-START Pseudo-static related configuration
-    include /www/server/panel/vhost/rewrite/node_pusherserver.conf;
-    #REWRITE-END
-    
-    #Files or directories forbidden to access
-    location ~ ^/(\.user.ini|\.htaccess|\.git|\.svn|\.project|LICENSE|README.md|package.json|package-lock.json|\.env|node_modules) {
-        return 404;
-    }
-    
-    #One-click application for SSL certificate verification directory related settings
-    location /.well-known/ {
-        root  /home/www/pusher-server;
-    }
-
-    # HTTP reverse proxy related settings begin. You can make proxy cache settings here.>>>
-    #location ~ /purge(/.*) {
-    #    proxy_cache_purge cache_one $host$request_uri$is_args$args;
-    #}
     
     location = / {
         return 302 /dashboard/;
     }
-
+    
     # ── WebSocket (Soketi): /app/<key> ─────────────────────────
     # PENTING: harus eksplisit per-path. Jika hanya `location /`
     # ke Express (9000) atau ada SPA fallback (try_files .../index.html),
@@ -226,10 +181,7 @@ server
         proxy_set_header Connection "upgrade";
     }
     # End of HTTP reverse proxy related settings <<<
-    
-    access_log  /www/wwwlogs/pusherserver.log;
-    error_log  /www/wwwlogs/pusherserver.error.log;
-}
+    }
 ```
 
 ## License
