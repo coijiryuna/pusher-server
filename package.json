@@ -4,8 +4,8 @@
   "description": "Multi-app Pusher compatible WebSocket server.",
   "main": "index.js",
   "scripts": {
-    "start": "concurrently \"node index.js\" \"node server.js\" --names \"soketi,admin\" -c \"blue,green\"",
-    "dev": "concurrently \"nodemon index.js\" \"nodemon server.js\" --names \"soketi,admin\" -c \"blue,green\"",
+"start": "PM2_HOME=/home/www/pusher-server/.pm2 concurrently \"node index.js\" \"node server.js\" --names \"soketi,admin\" -c \"blue,green\"",
+"dev": "concurrently \"nodemon index.js\" \"nodemon server.js\" --names \"soketi,admin\" -c \"blue,green\"",
     "soketi": "node index.js",
     "dashboard": "node server.js",
     "dashboard:dev": "nodemon server.js",
@@ -44,7 +44,7 @@
     "pusher": "^5.3.4",
     "qrcode": "^1.5.4",
     "speakeasy": "^2.0.0",
-    "uWebSockets.js": "github:uNetworking/uWebSockets.js#v20.69.0"
+    "uWebSockets.js": "https://github.com/uNetworking/uWebSockets.js#v20.72.0"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
